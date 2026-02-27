@@ -1,0 +1,49 @@
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <h2 class="mb-4">New Time Off Request</h2>
+
+    <div class="card">
+      <div class="card-body">
+        <%= form_with(model: @time_off_request, local: true) do |form| %>
+          <% if @time_off_request.errors.any? %>
+            <div class="alert alert-danger">
+              <h4><%= pluralize(@time_off_request.errors.count, "error") %> prohibited this request from being saved:</h4>
+              <ul>
+                <% @time_off_request.errors.each do |error| %>
+                  <li><%= error.full_message %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <div class="mb-3">
+            <%= form.label :leave_type, class: "form-label" %>
+            <%= form.select :leave_type, TimeOffRequest.leave_types.keys.map { |type| [type.capitalize, type] }, {}, class: "form-select" %>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <%= form.label :start_date, class: "form-label" %>
+              <%= form.date_field :start_date, class: "form-control" %>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <%= form.label :end_date, class: "form-label" %>
+              <%= form.date_field :end_date, class: "form-control" %>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <%= form.label :reason, class: "form-label" %>
+            <%= form.text_area :reason, rows: 4, class: "form-control" %>
+          </div>
+
+          <div class="d-flex justify-content-between">
+            <%= link_to "Cancel", time_off_requests_path, class: "btn btn-outline-secondary" %>
+            <%= form.submit "Submit Request", class: "btn btn-primary" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

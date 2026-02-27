@@ -1,0 +1,10 @@
+<p>Hi <%= @manager.first_name %>,</p>
+
+<p><%= @user.full_name %> has submitted a new time off request for <%= @request.leave_type %>.</p>
+
+<p>
+  <strong>Dates:</strong> <%= @request.start_date %> to <%= @request.end_date %><br>
+  <strong>Reason:</strong> <%= @request.reason %>
+</p>
+
+<p>Please review this request in the system.</p>

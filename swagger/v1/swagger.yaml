@@ -1,0 +1,115 @@
+---
+openapi: 3.0.1
+info:
+  title: Employee Time Off API V1
+  version: v1
+  description: JSON:API compliant endpoints for accessing Employee Time Off data.
+paths:
+  "/api/v1/time_off_requests":
+    get:
+      summary: list time_off_requests
+      tags:
+      - Time Off Requests
+      security:
+      - api_key: []
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        type:
+                          type: string
+                          example: time_off_request
+                        attributes:
+                          type: object
+                          properties:
+                            start_date:
+                              type: string
+                              format: date
+                            end_date:
+                              type: string
+                              format: date
+                            status:
+                              type: string
+                            leave_type:
+                              type: string
+                            reason:
+                              type: string
+                              nullable: true
+                            created_at:
+                              type: string
+                              format: date-time
+                            updated_at:
+                              type: string
+                              format: date-time
+        '401':
+          description: unauthorized
+  "/api/v1/time_off_requests/{id}":
+    parameters:
+    - name: id
+      in: path
+      description: id
+      required: true
+      schema:
+        type: string
+    get:
+      summary: show time_off_request
+      tags:
+      - Time Off Requests
+      security:
+      - api_key: []
+      responses:
+        '200':
+          description: successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                      type:
+                        type: string
+                        example: time_off_request
+                      attributes:
+                        type: object
+                        properties:
+                          start_date:
+                            type: string
+                            format: date
+                          end_date:
+                            type: string
+                            format: date
+                          status:
+                            type: string
+                          leave_type:
+                            type: string
+                          reason:
+                            type: string
+        '404':
+          description: not found
+servers:
+- url: http://{defaultHost}
+  variables:
+    defaultHost:
+      default: localhost:3000
+components:
+  securitySchemes:
+    api_key:
+      type: apiKey
+      name: Authorization
+      in: header
+      description: 'Enter your Company API Key as: Bearer {API_KEY}'

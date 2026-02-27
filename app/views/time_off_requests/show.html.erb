@@ -1,0 +1,80 @@
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card mb-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Request Details</h5>
+        <span class="badge bg-<%= @time_off_request.approved? ? 'success' : (@time_off_request.denied? ? 'danger' : 'warning text-dark') %>">
+          <%= @time_off_request.status.capitalize %>
+        </span>
+      </div>
+      <div class="card-body">
+        <div class="row mb-3">
+          <div class="col-sm-4 text-muted">Employee</div>
+          <div class="col-sm-8"><%= @time_off_request.user.full_name %></div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-sm-4 text-muted">Leave Type</div>
+          <div class="col-sm-8"><%= @time_off_request.leave_type.capitalize %></div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-sm-4 text-muted">Dates</div>
+          <div class="col-sm-8"><%= @time_off_request.start_date %> to <%= @time_off_request.end_date %></div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-sm-4 text-muted">Reason</div>
+          <div class="col-sm-8"><%= @time_off_request.reason %></div>
+        </div>
+      </div>
+    </div>
+
+    <% if allowed_to?(:approve?, @time_off_request) || allowed_to?(:deny?, @time_off_request) %>
+      <div class="card mb-4 border-info">
+        <div class="card-header bg-info text-white">Manager Actions</div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <%= form_with url: approve_time_off_request_path(@time_off_request), method: :patch do |f| %>
+                <div class="mb-3">
+                  <%= f.label :comment, "Approval Note (optional)", class: "form-label" %>
+                  <%= f.text_area :comment, class: "form-control" %>
+                </div>
+                <%= f.submit "Approve Request", class: "btn btn-success w-100" %>
+              <% end %>
+            </div>
+            <div class="col-md-6">
+              <%= form_with url: deny_time_off_request_path(@time_off_request), method: :patch do |f| %>
+                <div class="mb-3">
+                  <%= f.label :comment, "Denial Reason (required)", class: "form-label" %>
+                  <%= f.text_area :comment, class: "form-control", required: true %>
+                </div>
+                <%= f.submit "Deny Request", class: "btn btn-danger w-100" %>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+
+    <% if @time_off_request.request_responses.any? %>
+      <h4 class="mt-5 mb-3">Review History</h4>
+      <div class="timeline">
+        <% @time_off_request.request_responses.order(created_at: :asc).each do |response| %>
+          <div class="card mb-3 <%= response.approved? ? 'border-success' : 'border-danger' %>">
+            <div class="card-header d-flex justify-content-between">
+              <strong><%= response.user.full_name %></strong>
+              <span class="text-muted"><%= response.created_at.strftime("%B %d, %Y at %I:%M %p") %></span>
+            </div>
+            <div class="card-body">
+              <span class="badge bg-<%= response.approved? ? 'success' : 'danger' %> mb-2">
+                <%= response.status.capitalize %>
+              </span>
+              <p class="mb-0"><%= response.comment %></p>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <%= link_to "Back", time_off_requests_path, class: "btn btn-outline-secondary mt-3" %>
+  </div>
+</div>
