@@ -1,0 +1,29 @@
+<div class="row">
+  <div class="col-md-12 mb-4">
+    <h1>Team Calendar</h1>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="d-flex flex-wrap gap-3 mb-3 align-items-center">
+      <strong class="me-1">Type:</strong>
+      <span><span class="badge" style="background-color: #0d6efd;">&nbsp;&nbsp;&nbsp;</span> Vacation</span>
+      <span><span class="badge" style="background-color: #dc3545;">&nbsp;&nbsp;&nbsp;</span> Sick</span>
+      <span><span class="badge" style="background-color: #198754;">&nbsp;&nbsp;&nbsp;</span> Personal</span>
+      <span class="text-muted mx-2">|</span>
+      <strong class="me-1">Status:</strong>
+      <span><span class="badge" style="background-color: #0d6efd;">&#10003;</span> Approved</span>
+      <span><span class="badge border border-2" style="background-color: #fff; color: #495057; border-style: dashed !important; border-color: #0d6efd !important;">&#9203;</span> Pending</span>
+      <span><span class="badge" style="background-color: #f8f9fa; color: #6c757d; text-decoration: line-through; border: 1px solid #adb5bd;">&#10007;</span> Denied</span>
+      <span class="text-muted mx-2">|</span>
+      <strong class="me-1">Company:</strong>
+      <span><span class="badge" style="background-color: #d4edda; color: #155724;">&nbsp;H&nbsp;</span> Holiday</span>
+      <span><span class="badge" style="background-color: #f8d7da; color: #721c24;">&nbsp;B&nbsp;</span> Blackout</span>
+    </div>
+    <div id="calendar"
+         data-controller="calendar"
+         data-calendar-events-url-value="<%= events_calendar_index_path(format: :json) %>">
+    </div>
+  </div>
+</div>

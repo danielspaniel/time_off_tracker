@@ -4,8 +4,8 @@ source "https://rubygems.org"
 gem "rails", "~> 8.1.2"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 gem "propshaft"
-# Use sqlite3 as the database for Active Record
-gem "sqlite3", ">= 2.1"
+# Use PostgreSQL as the database for Active Record
+gem "pg", "~> 1.5"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
@@ -72,6 +72,8 @@ gem "jsonapi-serializer", "~> 2.2"
 gem "rspec-rails", "~> 8.0", groups: [:development, :test]
 gem "factory_bot_rails", "~> 6.5", groups: [:development, :test]
 gem "faker", "~> 3.6", groups: [:development, :test]
+gem "simplecov", require: false, group: :test
+gem "parallel_tests", groups: [:development, :test]
 
 gem "letter_opener", "~> 1.10", group: :development
 
@@ -79,3 +81,12 @@ gem "rswag-api", "~> 2.17"
 gem "rswag-ui", "~> 2.17"
 
 gem "rswag-specs", "~> 2.17", groups: [:development, :test]
+
+gem "discard", "~> 1.4"
+
+gem "paper_trail", "~> 17.0"
+
+gem "pagy", "~> 9.0"
+
+gem "chartkick"
+gem "groupdate"

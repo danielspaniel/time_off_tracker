@@ -1,0 +1,62 @@
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <h2 class="mb-4">Edit Time Off Request</h2>
+
+    <div class="card">
+      <div class="card-body">
+        <%= form_with(model: @time_off_request, local: true) do |form| %>
+          <% if @time_off_request.errors.any? %>
+            <div class="alert alert-danger">
+              <h4><%= pluralize(@time_off_request.errors.count, "error") %> prohibited this request from being saved:</h4>
+              <ul>
+                <% @time_off_request.errors.each do |error| %>
+                  <li><%= error.full_message %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <%= render "time_off_requests/balance_summary" %>
+
+          <div class="mb-3">
+            <%= form.label :leave_type, class: "form-label" %>
+            <%= form.select :leave_type, TimeOffRequest.leave_types.keys.map { |type| [type.capitalize, type] }, {}, class: "form-select" %>
+          </div>
+
+          <div class="mb-3" data-controller="date-range" data-date-range-min-date-value="">
+            <%= form.label :start_date, "Date Range", class: "form-label" %>
+            <div class="input-group">
+              <input type="text" class="form-control" placeholder="Select date range..."
+                     data-date-range-target="picker" autocomplete="off">
+              <button type="button" class="btn btn-outline-secondary" data-action="date-range#toggle" title="Pick dates">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M3.5 0a.5.5 0 0 1 .5.5V1h8V.5a.5.5 0 0 1 1 0V1h1a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2h1V.5a.5.5 0 0 1 .5-.5M1 4v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V4z"/>
+                </svg>
+              </button>
+            </div>
+            <%= form.hidden_field :start_date, data: { date_range_target: "startDate" } %>
+            <%= form.hidden_field :end_date, data: { date_range_target: "endDate" } %>
+          </div>
+
+          <%= render "time_off_requests/blackout_warnings" %>
+
+          <div id="team-availability-container"
+               data-controller="team-availability"
+               data-team-availability-url-value="<%= team_availability_time_off_requests_path(format: :json) %>">
+            <div data-team-availability-target="results"></div>
+          </div>
+
+          <div class="mb-3">
+            <%= form.label :reason, class: "form-label" %>
+            <%= form.text_area :reason, rows: 4, class: "form-control" %>
+          </div>
+
+          <div class="d-flex justify-content-between">
+            <%= link_to "Cancel", time_off_request_path(@time_off_request), class: "btn btn-outline-secondary" %>
+            <%= form.submit "Update Request", class: "btn btn-primary" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

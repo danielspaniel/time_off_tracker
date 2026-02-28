@@ -1,6 +1,6 @@
 <p>Hi <%= @user.first_name %>,</p>
 
-<p>Your time off request from <%= @request.start_date %> to <%= @request.end_date %> has been <strong><%= @request.status %></strong>.</p>
+<p>Your time off request from <%= format_date_range(@request.start_date, @request.end_date) %> has been <strong><%= @request.status %></strong>.</p>
 
 <% if @request.request_responses.last&.comment.present? %>
   <p><strong>Manager Note:</strong> <%= @request.request_responses.last.comment %></p>

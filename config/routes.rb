@@ -8,6 +8,17 @@ Rails.application.routes.draw do
       patch :approve
       patch :deny
     end
+    collection do
+      get :team_availability
+    end
+  end
+
+  resources :leave_balances, only: [:index, :edit, :update]
+  resources :company_dates
+  resources :reports, only: [:index]
+
+  resources :calendar, only: [:index], controller: "calendar" do
+    get :events, on: :collection
   end
 
   namespace :api do

@@ -11,6 +11,7 @@ class User < ApplicationRecord
   has_many :direct_reports, class_name: "User", foreign_key: "manager_id", dependent: :nullify
   has_many :time_off_requests, dependent: :destroy
   has_many :request_responses, dependent: :nullify
+  has_many :leave_balances, dependent: :destroy
 
   validates :first_name, :last_name, presence: true
   validate :manager_belongs_to_same_company

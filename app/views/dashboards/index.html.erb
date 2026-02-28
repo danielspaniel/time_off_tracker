@@ -5,6 +5,37 @@
   </div>
 </div>
 
+<div class="row mb-4">
+  <div class="col-md-12">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0">My Leave Balances (<%= Date.current.year %>)</h5>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <% @leave_balances.each do |balance| %>
+            <div class="col-md-4">
+              <div class="balance-card text-center p-3">
+                <h6 class="text-muted"><%= leave_type_with_dot(balance.leave_type) %></h6>
+                <div class="d-flex justify-content-center align-items-baseline gap-1">
+                  <span class="fs-2 fw-bold <%= balance.remaining_days <= 0 ? 'text-danger' : (balance.remaining_days <= 3 ? 'text-warning' : 'text-success') %>">
+                    <%= balance.remaining_days.to_f % 1 == 0 ? balance.remaining_days.to_i : balance.remaining_days %>
+                  </span>
+                  <span class="text-muted">/ <%= balance.total_days.to_f % 1 == 0 ? balance.total_days.to_i : balance.total_days %> days</span>
+                </div>
+                <div class="progress mt-2" style="height: 6px;">
+                  <% pct = balance.total_days > 0 ? [(balance.used_days / balance.total_days * 100).to_i, 100].min : 0 %>
+                  <div class="progress-bar <%= pct >= 90 ? 'bg-danger' : (pct >= 70 ? 'bg-warning' : 'bg-success') %>" style="width: <%= pct %>%"></div>
+                </div>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="row">
   <div class="col-md-6">
     <div class="card mb-4">
@@ -14,20 +45,20 @@
       </div>
       <div class="card-body">
         <% if @my_requests.any? %>
-          <table class="table">
+          <table class="table table-hover mb-2">
             <thead>
               <tr>
                 <th>Dates</th>
                 <th>Type</th>
                 <th>Status</th>
-                <th>Actions</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
               <% @my_requests.each do |request| %>
                 <tr>
-                  <td><%= request.start_date %> to <%= request.end_date %></td>
-                  <td><%= request.leave_type.capitalize %></td>
+                  <td><%= format_date_range(request.start_date, request.end_date) %></td>
+                  <td><%= leave_type_with_dot(request.leave_type) %></td>
                   <td>
                     <span class="badge bg-<%= request.approved? ? 'success' : (request.denied? ? 'danger' : 'warning text-dark') %>">
                       <%= request.status.capitalize %>
@@ -40,7 +71,11 @@
           </table>
           <%= link_to "View All", time_off_requests_path, class: "text-muted" %>
         <% else %>
-          <p class="text-muted mb-0">You have no recent time off requests.</p>
+          <div class="empty-state">
+            <%= empty_state_svg(:calendar) %>
+            <p>You have no recent time off requests.</p>
+            <p><%= link_to "Create your first request", new_time_off_request_path %></p>
+          </div>
         <% end %>
       </div>
     </div>
@@ -48,34 +83,37 @@
 
   <% if @requests_to_review %>
     <div class="col-md-6">
-      <div class="card mb-4 border-info">
+      <div class="card mb-4">
         <div class="card-header bg-info text-white">
           <h5 class="mb-0">Pending Approvals</h5>
         </div>
         <div class="card-body">
           <% if @requests_to_review.any? %>
-            <table class="table">
+            <table class="table table-hover">
               <thead>
                 <tr>
                   <th>Employee</th>
                   <th>Dates</th>
                   <th>Type</th>
-                  <th>Actions</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
                 <% @requests_to_review.each do |request| %>
                   <tr>
                     <td><%= request.user.full_name %></td>
-                    <td><%= request.start_date %> to <%= request.end_date %></td>
-                    <td><%= request.leave_type.capitalize %></td>
+                    <td><%= format_date_range(request.start_date, request.end_date) %></td>
+                    <td><%= leave_type_with_dot(request.leave_type) %></td>
                     <td><%= link_to "Review", time_off_request_path(request), class: "btn btn-sm btn-info text-white" %></td>
                   </tr>
                 <% end %>
               </tbody>
             </table>
           <% else %>
-            <p class="text-muted mb-0">No pending requests to review! 🎉</p>
+            <div class="empty-state">
+              <%= empty_state_svg(:check) %>
+              <p>No pending requests to review!</p>
+            </div>
           <% end %>
         </div>
       </div>

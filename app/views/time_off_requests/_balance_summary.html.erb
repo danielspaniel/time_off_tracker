@@ -1,0 +1,14 @@
+<% if @leave_balances.present? %>
+  <div class="alert alert-light border mb-3">
+    <small class="fw-bold">Your Balances (<%= Date.current.year %>):</small>
+    <div class="d-flex gap-3 mt-1">
+      <% @leave_balances.each do |type, balance| %>
+        <small>
+          <%= leave_type_dot(type) %><span class="fw-semibold"><%= type.capitalize %>:</span>
+          <span class="<%= balance.remaining_days <= 0 ? 'text-danger fw-bold' : (balance.remaining_days <= 3 ? 'text-warning' : 'text-success') %>">
+            <%= balance.remaining_days.to_f % 1 == 0 ? balance.remaining_days.to_i : balance.remaining_days %></span>/<%= balance.total_days.to_f % 1 == 0 ? balance.total_days.to_i : balance.total_days %> days
+        </small>
+      <% end %>
+    </div>
+  </div>
+<% end %>

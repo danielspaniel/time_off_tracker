@@ -1,8 +1,8 @@
 FactoryBot.define do
   factory :request_response do
-    status { 1 }
-    comment { "MyText" }
-    time_off_request { nil }
-    user { nil }
+    status { :approved }
+    comment { "Looks good, enjoy your time off!" }
+    time_off_request
+    user
   end
 end

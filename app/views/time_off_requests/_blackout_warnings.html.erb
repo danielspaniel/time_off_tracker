@@ -1,0 +1,13 @@
+<% if @blackout_dates&.any? %>
+  <div class="alert alert-warning alert-sm py-2 mb-3" id="blackout-info">
+    <small>
+      <strong>Upcoming blackout dates:</strong>
+      <% @blackout_dates.limit(5).each do |bd| %>
+        <span class="badge bg-warning text-dark me-1"><%= bd.date.strftime("%b %d") %> - <%= bd.name %></span>
+      <% end %>
+      <% if @blackout_dates.count > 5 %>
+        <span class="text-muted">and <%= @blackout_dates.count - 5 %> more...</span>
+      <% end %>
+    </small>
+  </div>
+<% end %>

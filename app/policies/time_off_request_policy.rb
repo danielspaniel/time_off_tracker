@@ -12,11 +12,15 @@ class TimeOffRequestPolicy < ApplicationPolicy
   end
 
   def update?
-    record.user_id == user.id && record.pending?
+    same_company? && record.user_id == user.id && (record.pending? || record.denied?)
+  end
+
+  def edit?
+    update?
   end
 
   def destroy?
-    record.user_id == user.id && record.pending?
+    same_company? && record.user_id == user.id && record.pending?
   end
 
   def approve?

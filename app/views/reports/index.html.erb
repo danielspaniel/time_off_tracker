@@ -1,0 +1,118 @@
+<div class="row">
+  <div class="col-md-12 mb-4 d-flex justify-content-between align-items-center">
+    <h1>Reports (<%= @year %>)</h1>
+    <div class="btn-group">
+      <%= link_to "< #{@year - 1}", reports_path(year: @year - 1), class: "btn btn-outline-secondary btn-sm" %>
+      <%= link_to "#{@year + 1} >", reports_path(year: @year + 1), class: "btn btn-outline-secondary btn-sm" %>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><h5 class="mb-0">Leave Utilization by Type</h5></div>
+      <div class="card-body">
+        <% if @utilization_by_type.any? %>
+          <%= pie_chart @utilization_by_type, suffix: " days", donut: true, library: { plugins: { legend: { position: "bottom" } } } %>
+        <% else %>
+          <p class="text-muted text-center mt-4">No approved time off this year.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><h5 class="mb-0">Requests Over Time (Last 12 Months)</h5></div>
+      <div class="card-body">
+        <% if @requests_over_time.any? %>
+          <%= line_chart @requests_over_time, library: { scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } } %>
+        <% else %>
+          <p class="text-muted text-center mt-4">No requests in the last 12 months.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header">
+        <h5 class="mb-0">Team Capacity - <%= Date::MONTHNAMES[Date.current.month] %></h5>
+      </div>
+      <div class="card-body">
+        <% if @team_capacity[:users_off].any? %>
+          <%= bar_chart @team_capacity[:users_off], suffix: " days off", library: { scales: { x: { max: @team_capacity[:working_days] } }, indexAxis: "y" } %>
+          <p class="text-muted text-center mt-2">
+            <small><%= @team_capacity[:working_days] %> working days in <%= Date::MONTHNAMES[Date.current.month] %></small>
+          </p>
+        <% else %>
+          <p class="text-muted text-center mt-4">No approved time off this month.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header"><h5 class="mb-0">Average Approval Time</h5></div>
+      <div class="card-body d-flex flex-column justify-content-center align-items-center">
+        <% if @avg_approval_time %>
+          <div class="text-center">
+            <span class="display-3 fw-bold text-primary"><%= @avg_approval_time %></span>
+            <p class="text-muted fs-5">hours</p>
+            <p class="text-muted">Average time from submission to decision (<%= @year %>)</p>
+          </div>
+        <% else %>
+          <p class="text-muted text-center">No resolved requests this year.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mb-4">
+  <div class="col-md-12">
+    <div class="card">
+      <div class="card-header"><h5 class="mb-0">Balance Overview</h5></div>
+      <div class="card-body">
+        <% if @balance_overview.any? %>
+          <table class="table table-hover table-sm">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <% TimeOffRequest.leave_types.each_key do |type| %>
+                  <th class="text-center"><%= leave_type_with_dot(type) %></th>
+                <% end %>
+              </tr>
+            </thead>
+            <tbody>
+              <% @balance_overview.each do |entry| %>
+                <tr>
+                  <td><%= entry[:user].full_name %></td>
+                  <% TimeOffRequest.leave_types.each_key do |type| %>
+                    <% b = entry[:balances][type] %>
+                    <td class="text-center">
+                      <% if b %>
+                        <span class="<%= b.remaining_days <= 0 ? 'text-danger fw-bold' : (b.remaining_days <= 3 ? 'text-warning' : '') %>">
+                          <%= b.remaining_days.to_f % 1 == 0 ? b.remaining_days.to_i : b.remaining_days %>
+                        </span>
+                        <small class="text-muted">/ <%= b.total_days.to_f % 1 == 0 ? b.total_days.to_i : b.total_days %></small>
+                      <% else %>
+                        <span class="text-muted">-</span>
+                      <% end %>
+                    </td>
+                  <% end %>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% else %>
+          <p class="text-muted mb-0">No team members found.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

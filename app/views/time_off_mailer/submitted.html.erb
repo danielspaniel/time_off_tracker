@@ -1,10 +1,29 @@
 <p>Hi <%= @manager.first_name %>,</p>
 
-<p><%= @user.full_name %> has submitted a new time off request for <%= @request.leave_type %>.</p>
+<% if @changes.any? %>
+  <p><%= @user.full_name %> has edited and resubmitted their <%= @request.leave_type.capitalize %> time off request for your review.</p>
+
+  <div style="background-color: #fff3cd; padding: 15px; border-left: 4px solid #ffc107; margin: 20px 0;">
+    <strong>What changed:</strong>
+    <ul style="margin: 10px 0 0 0; padding-left: 20px;">
+      <% @changes.each do |field, (from, to)| %>
+        <% from = format_date(from) if from.is_a?(Date) %>
+        <% to = format_date(to) if to.is_a?(Date) %>
+        <li><strong><%= field.humanize %>:</strong> <del><%= from.presence || "blank" %></del> &rarr; <strong><%= to.presence || "blank" %></strong></li>
+      <% end %>
+    </ul>
+  </div>
+<% else %>
+  <p><%= @user.full_name %> has submitted a new time off request for <%= @request.leave_type.capitalize %>.</p>
+<% end %>
+
+<div style="background-color: #f8f9fa; padding: 15px; border-left: 4px solid #0dcaf0; margin: 20px 0;">
+  <strong>Dates:</strong> <%= format_date_range(@request.start_date, @request.end_date) %><br>
+  <strong>Reason:</strong> <%= @request.reason.presence || "<em>No reason provided</em>".html_safe %>
+</div>
+
+<p>This request is currently pending your approval. You can review the details and make a decision below:</p>
 
 <p>
-  <strong>Dates:</strong> <%= @request.start_date %> to <%= @request.end_date %><br>
-  <strong>Reason:</strong> <%= @request.reason %>
+  <%= link_to "Review Time Off Request", time_off_request_url(@request), style: "background-color: #0d6efd; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;" %>
 </p>
-
-<p>Please review this request in the system.</p>

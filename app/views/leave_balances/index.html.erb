@@ -1,0 +1,54 @@
+<div class="row">
+  <div class="col-md-12 mb-4 d-flex justify-content-between align-items-center">
+    <h1>Leave Balances (<%= @year %>)</h1>
+    <div class="btn-group">
+      <%= link_to "< #{@year - 1}", leave_balances_path(year: @year - 1), class: "btn btn-outline-secondary btn-sm" %>
+      <%= link_to "#{@year + 1} >", leave_balances_path(year: @year + 1), class: "btn btn-outline-secondary btn-sm" %>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th>Employee</th>
+          <th>Role</th>
+          <% TimeOffRequest.leave_types.each_key do |type| %>
+            <th class="text-center" colspan="2"><%= leave_type_with_dot(type) %></th>
+          <% end %>
+          <th></th>
+        </tr>
+        <tr>
+          <th></th>
+          <th></th>
+          <% TimeOffRequest.leave_types.each_key do |_| %>
+            <th class="text-center text-muted"><small>Used</small></th>
+            <th class="text-center text-muted"><small>Total</small></th>
+          <% end %>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @users.each do |user| %>
+          <% balances = user.leave_balances.select { |b| b.year == @year }.index_by(&:leave_type) %>
+          <tr>
+            <td><%= user.full_name %></td>
+            <td><span class="badge bg-secondary"><%= user.role.capitalize %></span></td>
+            <% TimeOffRequest.leave_types.each_key do |type| %>
+              <% b = balances[type] %>
+              <td class="text-center"><%= b&.used_days&.to_i || 0 %></td>
+              <td class="text-center"><%= b&.total_days&.to_i || 0 %></td>
+            <% end %>
+            <td>
+              <% balances.each_value do |b| %>
+                <%= link_to "Edit", edit_leave_balance_path(b), class: "btn btn-sm btn-outline-primary me-1" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

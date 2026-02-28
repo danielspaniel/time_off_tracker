@@ -3,9 +3,13 @@
     <div class="card mb-4">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h5 class="mb-0">Request Details</h5>
-        <span class="badge bg-<%= @time_off_request.approved? ? 'success' : (@time_off_request.denied? ? 'danger' : 'warning text-dark') %>">
-          <%= @time_off_request.status.capitalize %>
-        </span>
+        <% if @time_off_request.discarded? %>
+          <span class="badge bg-dark">Cancelled</span>
+        <% else %>
+          <span class="badge bg-<%= @time_off_request.approved? ? 'success' : (@time_off_request.denied? ? 'danger' : 'warning text-dark') %>">
+            <%= @time_off_request.status.capitalize %>
+          </span>
+        <% end %>
       </div>
       <div class="card-body">
         <div class="row mb-3">
@@ -14,21 +18,28 @@
         </div>
         <div class="row mb-3">
           <div class="col-sm-4 text-muted">Leave Type</div>
-          <div class="col-sm-8"><%= @time_off_request.leave_type.capitalize %></div>
+          <div class="col-sm-8"><%= leave_type_with_dot(@time_off_request.leave_type) %></div>
         </div>
         <div class="row mb-3">
           <div class="col-sm-4 text-muted">Dates</div>
-          <div class="col-sm-8"><%= @time_off_request.start_date %> to <%= @time_off_request.end_date %></div>
+          <div class="col-sm-8"><%= format_date_range(@time_off_request.start_date, @time_off_request.end_date) %></div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-sm-4 text-muted">Business Days</div>
+          <div class="col-sm-8">
+            <span class="fw-semibold"><%= business_days_for(@time_off_request) %></span>
+            <span class="text-muted">days</span>
+          </div>
         </div>
         <div class="row mb-3">
           <div class="col-sm-4 text-muted">Reason</div>
-          <div class="col-sm-8"><%= @time_off_request.reason %></div>
+          <div class="col-sm-8"><%= @time_off_request.reason.presence || "<em>No reason provided</em>".html_safe %></div>
         </div>
       </div>
     </div>
 
     <% if allowed_to?(:approve?, @time_off_request) || allowed_to?(:deny?, @time_off_request) %>
-      <div class="card mb-4 border-info">
+      <div class="card mb-4">
         <div class="card-header bg-info text-white">Manager Actions</div>
         <div class="card-body">
           <div class="row">
@@ -55,26 +66,80 @@
       </div>
     <% end %>
 
-    <% if @time_off_request.request_responses.any? %>
-      <h4 class="mt-5 mb-3">Review History</h4>
+    <% if @timeline_events.any? %>
+      <h4 class="mt-5 mb-3">Timeline</h4>
       <div class="timeline">
-        <% @time_off_request.request_responses.order(created_at: :asc).each do |response| %>
-          <div class="card mb-3 <%= response.approved? ? 'border-success' : 'border-danger' %>">
-            <div class="card-header d-flex justify-content-between">
-              <strong><%= response.user.full_name %></strong>
-              <span class="text-muted"><%= response.created_at.strftime("%B %d, %Y at %I:%M %p") %></span>
+        <% @timeline_events.each do |event| %>
+          <% if event.respond_to?(:comment) %>
+            <div class="card mb-3 <%= event.approved? ? 'border-success' : (event.resubmitted? ? 'border-primary' : 'border-danger') %>">
+              <div class="card-header d-flex justify-content-between">
+                <span>
+                  <strong><%= event.user.full_name %></strong>
+                  <span class="text-muted ms-1">
+                    (<%= event.user.role.capitalize %>)
+                  </span>
+                </span>
+                <span class="text-muted"><%= event.created_at.strftime("%B %d, %Y at %I:%M %p") %></span>
+              </div>
+              <div class="card-body">
+                <span class="badge bg-<%= event.approved? ? 'success' : (event.resubmitted? ? 'primary' : 'danger') %> mb-2">
+                  <%= event.status.capitalize %>
+                </span>
+                <p class="mb-0"><%= event.comment %></p>
+              </div>
             </div>
-            <div class="card-body">
-              <span class="badge bg-<%= response.approved? ? 'success' : 'danger' %> mb-2">
-                <%= response.status.capitalize %>
-              </span>
-              <p class="mb-0"><%= response.comment %></p>
+          <% elsif event.respond_to?(:changeset) %>
+            <% next if event.changeset.blank? %>
+            <% displayable_changes = event.changeset.reject { |k, v| k.to_s == 'status' || k.to_s == 'updated_at' } %>
+            <% next if displayable_changes.empty? %>
+            
+            <div class="card mb-3 border-primary">
+              <div class="card-header d-flex justify-content-between bg-light">
+                <span>
+                  <% whodunnit_user = @whodunnit_users[event.whodunnit] || @time_off_request.user %>
+                  <strong><%= whodunnit_user.full_name %></strong>
+                  <span class="text-muted ms-1">(<%= whodunnit_user.role.capitalize %>)</span>
+                </span>
+                <span class="text-muted"><%= event.created_at.strftime("%B %d, %Y at %I:%M %p") %></span>
+              </div>
+              <div class="card-body">
+                <span class="badge bg-secondary mb-2">Edited</span>
+                <span class="badge bg-primary mb-2">Resubmitted</span>
+                <p class="mb-2 text-muted"><em>Resubmitted for review to Manager: <strong><%= @time_off_request.user.manager&.full_name || "Unknown" %></strong></em></p>
+                
+                <ul class="mb-0 ps-3">
+                  <% displayable_changes.each do |field, changes| %>
+                    <% from, to = changes %>
+                    <% from = format_date(from) if from.is_a?(Date) %>
+                    <% to = format_date(to) if to.is_a?(Date) %>
+                    <li><strong><%= field.humanize %></strong> changed from <del class="text-muted"><%= from.presence || 'blank' %></del> to <ins class="text-success text-decoration-none"><%= to.presence || 'blank' %></ins></li>
+                  <% end %>
+                </ul>
+              </div>
             </div>
-          </div>
+          <% else %>
+            <div class="card mb-3 border-danger">
+               <div class="card-body text-danger">
+                 Unknown Timeline Event: <%= event.class.name %>
+               </div>
+            </div>
+          <% end %>
         <% end %>
       </div>
     <% end %>
 
-    <%= link_to "Back", time_off_requests_path, class: "btn btn-outline-secondary mt-3" %>
+    <div class="d-flex justify-content-between align-items-center mt-3">
+      <%= link_to "Back", time_off_requests_path, class: "btn btn-outline-secondary" %>
+      
+      <div>
+        <% if allowed_to?(:update?, @time_off_request) %>
+          <%= link_to "Edit Request", edit_time_off_request_path(@time_off_request), class: "btn btn-outline-primary me-2" %>
+        <% end %>
+
+        <% if allowed_to?(:destroy?, @time_off_request) %>
+          <%= button_to "Cancel Request", time_off_request_path(@time_off_request), method: :delete, class: "btn btn-danger d-inline-block", form: { data: { turbo_confirm: "Are you sure you want to cancel this request?" }, style: "display: inline-block;" } %>
+        <% end %>
+      </div>
+    </div>
   </div>
 </div>

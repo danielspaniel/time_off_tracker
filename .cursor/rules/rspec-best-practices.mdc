@@ -1,0 +1,30 @@
+---
+description: RSpec best practices for meaningful testing
+globs: spec/**/*_spec.rb
+alwaysApply: false
+---
+
+# RSpec Best Practices
+
+## Meaningful Assertions
+When setting up data using `let` or `create` (FactoryBot) in your test setup, ensure you are actively asserting against that data in your examples. Do not simply test that a response returns `200 OK` if the endpoint is supposed to display data.
+
+### Example
+
+```ruby
+# ❌ BAD: Creates data but never verifies it is used
+it "returns http success" do
+  create(:time_off_request, user: employee)
+  get time_off_requests_path
+  expect(response).to have_http_status(:success)
+end
+
+# ✅ GOOD: Verifies the created data appears in the response
+it "returns http success and displays the request" do
+  request = create(:time_off_request, user: employee, reason: "Unique Test Reason")
+  get time_off_requests_path
+  
+  expect(response).to have_http_status(:success)
+  expect(response.body).to include("Unique Test Reason")
+end
+```

@@ -1,0 +1,41 @@
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h2 class="mb-4"><%= @company_date.new_record? ? "Add" : "Edit" %> Company Date</h2>
+
+    <div class="card">
+      <div class="card-body">
+        <%= form_with(model: @company_date, local: true) do |form| %>
+          <% if @company_date.errors.any? %>
+            <div class="alert alert-danger">
+              <ul class="mb-0">
+                <% @company_date.errors.full_messages.each do |msg| %>
+                  <li><%= msg %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <div class="mb-3">
+            <%= form.label :date_type, "Type", class: "form-label" %>
+            <%= form.select :date_type, CompanyDate.date_types.keys.map { |t| [t.capitalize, t] }, {}, class: "form-select" %>
+          </div>
+
+          <div class="mb-3">
+            <%= form.label :name, class: "form-label" %>
+            <%= form.text_field :name, class: "form-control", placeholder: "e.g. New Year's Day" %>
+          </div>
+
+          <div class="mb-3">
+            <%= form.label :date, class: "form-label" %>
+            <%= form.date_field :date, class: "form-control" %>
+          </div>
+
+          <div class="d-flex justify-content-between">
+            <%= link_to "Cancel", company_dates_path, class: "btn btn-outline-secondary" %>
+            <%= form.submit "Save", class: "btn btn-primary" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

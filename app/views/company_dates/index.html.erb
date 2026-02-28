@@ -1,0 +1,84 @@
+<div class="row">
+  <div class="col-md-12 mb-4 d-flex justify-content-between align-items-center">
+    <h1>Company Holidays & Blackout Dates</h1>
+    <%= link_to "Add Date", new_company_date_path, class: "btn btn-primary" %>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="card mb-4">
+      <div class="card-header bg-success text-white">
+        <h5 class="mb-0">Holidays</h5>
+      </div>
+      <div class="card-body">
+        <% if @holidays.any? %>
+          <table class="table table-sm table-hover">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Name</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @holidays.each do |cd| %>
+                <tr>
+                  <td><%= cd.date.strftime("%B %d, %Y") %></td>
+                  <td><%= cd.name %></td>
+                  <td>
+                    <%= link_to "Edit", edit_company_date_path(cd), class: "btn btn-sm btn-outline-primary me-1" %>
+                    <%= button_to "Delete", company_date_path(cd), method: :delete, class: "btn btn-sm btn-outline-danger", form: { data: { turbo_confirm: "Remove this holiday?" } } %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% else %>
+          <div class="empty-state">
+            <%= empty_state_svg(:calendar) %>
+            <p>No holidays configured yet.</p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card mb-4">
+      <div class="card-header bg-danger text-white">
+        <h5 class="mb-0">Blackout Dates</h5>
+      </div>
+      <div class="card-body">
+        <% if @blackouts.any? %>
+          <table class="table table-sm table-hover">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Name</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @blackouts.each do |cd| %>
+                <tr>
+                  <td><%= cd.date.strftime("%B %d, %Y") %></td>
+                  <td><%= cd.name %></td>
+                  <td>
+                    <%= link_to "Edit", edit_company_date_path(cd), class: "btn btn-sm btn-outline-primary me-1" %>
+                    <%= button_to "Delete", company_date_path(cd), method: :delete, class: "btn btn-sm btn-outline-danger", form: { data: { turbo_confirm: "Remove this blackout date?" } } %>
+                  </td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% else %>
+          <div class="empty-state">
+            <%= empty_state_svg(:calendar) %>
+            <p>No blackout dates configured yet.</p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

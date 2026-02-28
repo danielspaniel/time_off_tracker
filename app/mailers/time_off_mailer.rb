@@ -8,11 +8,13 @@ class TimeOffMailer < ApplicationMailer
 
   def submitted
     @request = params[:request]
+    @changes = params[:changes] || {}
     @user = @request.user
     @manager = @user.manager
     
     if @manager
-      mail(to: @manager.email, subject: "New Time Off Request from #{@user.full_name}")
+      subject = @changes.any? ? "Updated Time Off Request from #{@user.full_name}" : "New Time Off Request from #{@user.full_name}"
+      mail(to: @manager.email, subject: subject)
     end
   end
 end

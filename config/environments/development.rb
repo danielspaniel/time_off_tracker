@@ -57,6 +57,10 @@ Rails.application.configure do
   # Highlight code that enqueued background job in logs.
   config.active_job.verbose_enqueue_logs = true
 
+  # Execute jobs immediately in development instead of queueing them
+  # so that letter_opener pops open the browser window right away
+  config.active_job.queue_adapter = :inline
+
   # Highlight code that triggered redirect in logs.
   config.action_dispatch.verbose_redirect_logs = true
 

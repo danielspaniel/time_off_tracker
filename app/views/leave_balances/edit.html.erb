@@ -1,0 +1,43 @@
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h2 class="mb-4">Edit Leave Balance</h2>
+
+    <div class="card">
+      <div class="card-header">
+        <strong><%= @balance.user.full_name %></strong> &mdash; <%= @balance.leave_type.capitalize %> (<%= @balance.year %>)
+      </div>
+      <div class="card-body">
+        <%= form_with(model: @balance, local: true) do |form| %>
+          <% if @balance.errors.any? %>
+            <div class="alert alert-danger">
+              <ul class="mb-0">
+                <% @balance.errors.full_messages.each do |msg| %>
+                  <li><%= msg %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <div class="mb-3">
+            <%= form.label :total_days, "Total Days", class: "form-label" %>
+            <%= form.number_field :total_days, step: 0.5, min: 0, class: "form-control" %>
+          </div>
+
+          <div class="mb-3">
+            <%= form.label :used_days, "Used Days", class: "form-label" %>
+            <%= form.number_field :used_days, step: 0.5, min: 0, class: "form-control" %>
+          </div>
+
+          <div class="mb-3">
+            <strong>Remaining:</strong> <%= @balance.remaining_days %> days
+          </div>
+
+          <div class="d-flex justify-content-between">
+            <%= link_to "Cancel", leave_balances_path(year: @balance.year), class: "btn btn-outline-secondary" %>
+            <%= form.submit "Save", class: "btn btn-primary" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

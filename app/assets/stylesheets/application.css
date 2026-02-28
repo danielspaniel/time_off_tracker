@@ -1,10 +1,176 @@
 /*
- * This is a manifest file that'll be compiled into application.css.
- *
- * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
- * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
- * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
- * depending on specificity.
- *
- * Consider organizing styles into separate files for maintainability.
+ * Application-wide styles
  */
+
+/* --- Cards: softer, modern look --- */
+.card {
+  border: none;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
+  border-radius: 0.5rem;
+  transition: box-shadow 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+.card-header {
+  background-color: #fff;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+/* Preserve colored card headers */
+.card-header.bg-info,
+.card-header.bg-success,
+.card-header.bg-danger {
+  border-bottom: none;
+}
+
+/* --- Table row hover --- */
+.table > tbody > tr {
+  transition: background-color 0.15s ease;
+}
+
+.table-hover > tbody > tr:hover {
+  background-color: rgba(13, 110, 253, 0.04);
+}
+
+/* --- Leave type color dots --- */
+.leave-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.leave-dot-vacation { background-color: #0d6efd; }
+.leave-dot-sick { background-color: #dc3545; }
+.leave-dot-personal { background-color: #198754; }
+
+/* --- Timeline vertical connector --- */
+.timeline {
+  position: relative;
+  padding-left: 24px;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, #dee2e6, #e9ecef);
+  border-radius: 1px;
+}
+
+.timeline > .card {
+  position: relative;
+}
+
+.timeline > .card::before {
+  content: "";
+  position: absolute;
+  left: -19px;
+  top: 20px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #adb5bd;
+  z-index: 1;
+}
+
+.timeline > .card.border-success::before { border-color: #198754; }
+.timeline > .card.border-danger::before { border-color: #dc3545; }
+.timeline > .card.border-primary::before { border-color: #0d6efd; }
+
+/* --- Toast container --- */
+.toast-container {
+  z-index: 1080;
+}
+
+/* --- Dashboard balance cards hover --- */
+.balance-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  border-radius: 0.5rem;
+  cursor: default;
+}
+
+.balance-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* --- Empty state styling --- */
+.empty-state {
+  padding: 2.5rem 1rem;
+  text-align: center;
+}
+
+.empty-state svg {
+  opacity: 0.3;
+  margin-bottom: 1rem;
+}
+
+.empty-state p {
+  color: #6c757d;
+  margin: 0;
+}
+
+/* --- Active nav link --- */
+.navbar-dark .nav-link.active {
+  color: #fff !important;
+  font-weight: 500;
+  border-bottom: 2px solid #fff;
+  padding-bottom: calc(0.5rem - 2px);
+}
+
+/* --- FullCalendar overrides --- */
+.fc .fc-daygrid-day-number,
+.fc .fc-col-header-cell-cushion {
+  color: inherit;
+  text-decoration: none;
+  cursor: default;
+}
+
+.fc .fc-daygrid-day-number:hover,
+.fc .fc-col-header-cell-cushion:hover {
+  color: inherit;
+  text-decoration: none;
+}
+
+.fc .event-pending {
+  border-style: dashed !important;
+  border-width: 2px !important;
+}
+
+.fc .event-pending .fc-event-title {
+  color: #495057;
+}
+
+.fc .event-denied {
+  opacity: 0.6;
+}
+
+.fc .event-denied .fc-event-title {
+  text-decoration: line-through;
+  color: #6c757d;
+}
+
+.fc .company-holiday {
+  opacity: 0.5;
+}
+
+.fc .company-blackout {
+  opacity: 0.4;
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent,
+    transparent 5px,
+    rgba(220, 53, 69, 0.15) 5px,
+    rgba(220, 53, 69, 0.15) 10px
+  ) !important;
+}
