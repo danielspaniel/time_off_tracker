@@ -102,11 +102,6 @@ RequestResponse.create!(
   comment: "Too short notice, we have a big presentation."
 )
 
-puts "Creating Leave Balances..."
-[admin, manager, employee1, employee2].each do |user|
-  LeaveBalance.for_user_year(user, Date.current.year)
-end
-
 puts "Deducting balances for approved requests..."
 TimeOffRequest.approved.each do |req|
   holidays = CompanyDate.where(company: req.user.company)

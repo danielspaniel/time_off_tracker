@@ -12,7 +12,6 @@ class LeaveBalancesTest < ActionDispatch::IntegrationTest
 
   describe "admin access" do
     it "lists all users with balances" do
-      create(:leave_balance, user: @employee, leave_type: :vacation, year: Date.current.year)
       sign_in @admin
       get leave_balances_path
       assert_response :success
@@ -21,15 +20,14 @@ class LeaveBalancesTest < ActionDispatch::IntegrationTest
     end
 
     it "shows edit form" do
-      balance = create(:leave_balance, user: @employee, leave_type: :vacation, year: Date.current.year)
+      balance = @employee.leave_balances.find_by!(leave_type: :vacation, year: Date.current.year)
       sign_in @admin
       get edit_leave_balance_path(balance)
       assert_response :success
     end
 
     it "updates balance" do
-      balance = create(:leave_balance, user: @employee, leave_type: :vacation,
-                       year: Date.current.year, total_days: 15, used_days: 0)
+      balance = @employee.leave_balances.find_by!(leave_type: :vacation, year: Date.current.year)
       sign_in @admin
       patch leave_balance_path(balance), params: {
         leave_balance: { total_days: 20, used_days: 3 }
@@ -59,8 +57,8 @@ class LeaveBalancesTest < ActionDispatch::IntegrationTest
 
   describe "balance deduction on approval" do
     it "deducts business days when approved" do
-      balance = create(:leave_balance, user: @employee, leave_type: :vacation,
-                       year: Date.tomorrow.year, total_days: 15, used_days: 0)
+      balance = @employee.leave_balances.find_by!(leave_type: :vacation, year: Date.current.year)
+      balance.update!(used_days: 0)
       start_date = find_next_monday
       end_date = start_date + 4.days # Mon-Fri = 5 business days
       time_off_request = create(:time_off_request, user: @employee, leave_type: :vacation,
@@ -78,8 +76,8 @@ class LeaveBalancesTest < ActionDispatch::IntegrationTest
     it "blocks cancellation of approved request" do
       start_date = find_next_monday
       end_date = start_date + 4.days
-      balance = create(:leave_balance, user: @employee, leave_type: :vacation,
-                       year: start_date.year, total_days: 15, used_days: 5)
+      balance = @employee.leave_balances.find_by!(leave_type: :vacation, year: Date.current.year)
+      balance.update!(used_days: 5)
       time_off_request = create(:time_off_request, user: @employee, leave_type: :vacation,
                                 start_date: start_date, end_date: end_date, status: :approved)
       sign_in @employee
@@ -89,12 +87,42 @@ class LeaveBalancesTest < ActionDispatch::IntegrationTest
     end
 
     it "does not credit balance for pending cancellation" do
-      balance = create(:leave_balance, user: @employee, leave_type: :vacation,
-                       year: Date.tomorrow.year, total_days: 15, used_days: 3)
+      balance = @employee.leave_balances.find_by!(leave_type: :vacation, year: Date.current.year)
+      balance.update!(used_days: 3)
       time_off_request = create(:time_off_request, user: @employee, leave_type: :vacation, status: :pending)
       sign_in @employee
       delete time_off_request_path(time_off_request)
       assert_equal 3, balance.reload.used_days
+    end
+  end
+
+  describe "balance overflow" do
+    it "approval works even when used_days exceeds total_days" do
+      balance = @employee.leave_balances.find_by!(leave_type: :vacation, year: Date.current.year)
+      balance.update!(total_days: 5, used_days: 5)
+      time_off_request = create(:time_off_request, user: @employee, leave_type: :vacation)
+      sign_in @manager
+      perform_enqueued_jobs do
+        patch approve_time_off_request_path(time_off_request)
+      end
+      assert_equal "approved", time_off_request.reload.status
+      assert balance.reload.used_days > balance.total_days
+    end
+  end
+
+  describe "no double balance deduction on re-approval attempt" do
+    it "does not deduct again when already approved" do
+      balance = @employee.leave_balances.find_by!(leave_type: :vacation, year: Date.current.year)
+      balance.update!(used_days: 0)
+      time_off_request = create(:time_off_request, user: @employee, leave_type: :vacation)
+      sign_in @manager
+      perform_enqueued_jobs do
+        patch approve_time_off_request_path(time_off_request)
+      end
+      used_after_first = balance.reload.used_days
+
+      patch approve_time_off_request_path(time_off_request)
+      assert_equal used_after_first, balance.reload.used_days
     end
   end
 

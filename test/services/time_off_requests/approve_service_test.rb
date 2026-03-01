@@ -59,16 +59,11 @@ class TimeOffRequests::ApproveServiceTest < ActiveSupport::TestCase
         assert_equal 5, balance.used_days
       end
 
-      it "creates a leave balance if none exists" do
-        assert_difference "LeaveBalance.count", 1 do
-          @service.call
-        end
-      end
-
-      it "increments existing balance" do
-        existing = create(:leave_balance, user: @employee, leave_type: :vacation, year: 2026, used_days: 3)
+      it "increments existing used_days" do
+        balance = @employee.leave_balances.find_by!(leave_type: :vacation, year: 2026)
+        balance.update!(used_days: 3)
         @service.call
-        assert_equal 8, existing.reload.used_days
+        assert_equal 8, balance.reload.used_days
       end
 
       it "excludes company holidays" do
@@ -79,10 +74,12 @@ class TimeOffRequests::ApproveServiceTest < ActiveSupport::TestCase
       end
 
       it "does not deduct for a weekends-only span" do
+        balance = @employee.leave_balances.find_by!(leave_type: :vacation, year: 2026)
+        original_used = balance.used_days
         weekend_req = create(:time_off_request, user: @employee, start_date: Date.new(2026, 3, 7), end_date: Date.new(2026, 3, 8))
         svc = TimeOffRequests::ApproveService.new(weekend_req, @manager, "ok")
         svc.call
-        assert_nil LeaveBalance.find_by(user: @employee, leave_type: :vacation, year: 2026)
+        assert_equal original_used, balance.reload.used_days
       end
     end
 
@@ -104,9 +101,10 @@ class TimeOffRequests::ApproveServiceTest < ActiveSupport::TestCase
 
       it "does not change balance when guard rejects" do
         @request.approved!
-        assert_no_difference "LeaveBalance.count" do
-          @service.call
-        end
+        balance = @employee.leave_balances.find_by!(leave_type: :vacation, year: 2026)
+        original_used = balance.used_days
+        @service.call
+        assert_equal original_used, balance.reload.used_days
       end
     end
 

@@ -115,21 +115,34 @@ class ReportsController < ApplicationController
     count > 0 ? (total_hours / count).round(1) : nil
   end
 
+  BalanceEntry = Data.define(:leave_type, :total_days, :used_days) do
+    def remaining_days
+      total_days - used_days
+    end
+  end
+
   def balance_overview
-    users = scoped_users.includes(:leave_balances, :time_off_requests).order(:last_name, :first_name)
-    users.each { |u| LeaveBalance.for_user_year(u, @year) }
-    users.reload
+    users = scoped_users.includes(:time_off_requests).order(:last_name, :first_name)
+    balances_by_user = LeaveBalance.where(user_id: users.select(:id), year: @year).group_by(&:user_id)
     holidays = current_user.company.company_dates.holidays.pluck(:date)
 
-    users.map do |user|
-      balances = user.leave_balances.select { |b| b.year == @year }.index_by(&:leave_type)
-      computed_used = compute_used_days(user, holidays)
+    user_data = users.map do |user|
+      balances = (balances_by_user[user.id] || []).index_by(&:leave_type)
+      used = compute_used_days(user, holidays)
+      { user: user, balances: balances, used: used }
+    end
 
-      balances.each do |type, balance|
-        balance.used_days = computed_used[type] || 0
+    # Step 3: Build view-ready structs (pure transform, no mutation)
+    user_data.map do |entry|
+      display_balances = entry[:balances].transform_values do |balance|
+        used = entry[:used][balance.leave_type] || 0
+        BalanceEntry.new(
+          leave_type: balance.leave_type,
+          total_days: balance.total_days,
+          used_days: used
+        )
       end
-
-      { user: user, balances: balances }
+      { user: entry[:user], balances: display_balances }
     end
   end
 

@@ -21,16 +21,15 @@ class LeaveBalanceTest < ActiveSupport::TestCase
 
     it "enforces uniqueness per user, leave_type, and year" do
       user = create(:user)
-      create(:leave_balance, user: user, leave_type: :vacation, year: 2026)
-      duplicate = build(:leave_balance, user: user, leave_type: :vacation, year: 2026)
+      existing = user.leave_balances.find_by(leave_type: :vacation, year: Date.current.year)
+      duplicate = build(:leave_balance, user: user, leave_type: existing.leave_type, year: existing.year)
       refute duplicate.valid?
       assert_includes duplicate.errors[:leave_type], "has already been taken"
     end
 
     it "allows different years for the same user and leave_type" do
       user = create(:user)
-      create(:leave_balance, user: user, leave_type: :vacation, year: 2025)
-      balance = build(:leave_balance, user: user, leave_type: :vacation, year: 2026)
+      balance = build(:leave_balance, user: user, leave_type: :vacation, year: 2025)
       assert balance.valid?
     end
 
@@ -60,9 +59,9 @@ class LeaveBalanceTest < ActiveSupport::TestCase
   end
 
   describe ".for_user_year" do
-    it "auto-creates all leave types with defaults" do
+    it "returns all leave types created at user creation" do
       user = create(:user)
-      balances = LeaveBalance.for_user_year(user, 2026)
+      balances = LeaveBalance.for_user_year(user, Date.current.year)
       assert_equal 3, balances.size
 
       types = balances.map(&:leave_type)
@@ -80,15 +79,16 @@ class LeaveBalanceTest < ActiveSupport::TestCase
       assert_equal 5, personal.total_days
     end
 
-    it "does not overwrite existing balances" do
+    it "returns existing balances with their current values" do
       user = create(:user)
-      existing = create(:leave_balance, user: user, leave_type: :vacation, year: 2026, total_days: 20, used_days: 3)
-      balances = LeaveBalance.for_user_year(user, 2026)
+      vacation = user.leave_balances.find_by!(leave_type: :vacation, year: Date.current.year)
+      vacation.update!(total_days: 20, used_days: 3)
 
-      vacation = balances.find { |b| b.vacation? }
-      assert_equal existing.id, vacation.id
-      assert_equal 20, vacation.total_days
-      assert_equal 3, vacation.used_days
+      balances = LeaveBalance.for_user_year(user, Date.current.year)
+      reloaded_vacation = balances.find { |b| b.vacation? }
+      assert_equal vacation.id, reloaded_vacation.id
+      assert_equal 20, reloaded_vacation.total_days
+      assert_equal 3, reloaded_vacation.used_days
     end
   end
 end

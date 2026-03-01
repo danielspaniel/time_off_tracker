@@ -13,6 +13,43 @@ class TimeOffRequestsTest < ActionDispatch::IntegrationTest
     @other_employee = create(:user, company: @other_company, role: :employee)
   end
 
+  describe "unauthenticated access" do
+    it "redirects root to sign-in" do
+      get root_path
+      assert_response :redirect
+    end
+
+    it "redirects index to sign-in" do
+      get time_off_requests_path
+      assert_response :redirect
+    end
+
+    it "redirects create to sign-in" do
+      post time_off_requests_path, params: {
+        time_off_request: { start_date: Date.tomorrow, end_date: Date.tomorrow + 1.day, leave_type: "vacation" }
+      }
+      assert_response :redirect
+    end
+
+    it "redirects show to sign-in" do
+      time_off_request = create(:time_off_request, user: @employee)
+      get time_off_request_path(time_off_request)
+      assert_response :redirect
+    end
+
+    it "redirects approve to sign-in" do
+      time_off_request = create(:time_off_request, user: @employee)
+      patch approve_time_off_request_path(time_off_request)
+      assert_response :redirect
+    end
+
+    it "redirects deny to sign-in" do
+      time_off_request = create(:time_off_request, user: @employee)
+      patch deny_time_off_request_path(time_off_request), params: { comment: "No" }
+      assert_response :redirect
+    end
+  end
+
   describe "GET /time_off_requests (index)" do
     before do
       @request1 = create(:time_off_request, user: @employee, reason: "Beach vacation")
@@ -312,6 +349,17 @@ class TimeOffRequestsTest < ActionDispatch::IntegrationTest
       assert_equal "denied", @pending_request.reload.status
       patch deny_time_off_request_path(@pending_request), params: { comment: "No again" }
       assert_redirected_to root_path
+    end
+
+    it "deny after approve is blocked" do
+      sign_in @manager
+      perform_enqueued_jobs do
+        patch approve_time_off_request_path(@pending_request)
+      end
+      assert_equal "approved", @pending_request.reload.status
+      patch deny_time_off_request_path(@pending_request), params: { comment: "Changed mind" }
+      assert_redirected_to root_path
+      assert_equal "approved", @pending_request.reload.status
     end
 
     it "approve after deny is blocked" do

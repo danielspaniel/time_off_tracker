@@ -13,17 +13,17 @@ class LeaveBalance < ApplicationRecord
     total_days - used_days
   end
 
-  def self.for_user_year(user, year)
-    existing = where(user: user, year: year).index_by(&:leave_type)
-
-    leave_types.each_key do |type|
-      next if existing[type]
-      existing[type] = find_or_create_by!(user: user, leave_type: type, year: year) do |lb|
-        lb.total_days = default_total_days(type)
-      end
+  def self.create_defaults_for(user, year: Date.current.year)
+    leave_types.each do |type, _|
+      user.leave_balances.create!(
+        leave_type: type, year: year,
+        total_days: default_total_days(type), used_days: 0
+      )
     end
+  end
 
-    existing.values.sort_by { |lb| lb.class.leave_types[lb.leave_type] }
+  def self.for_user_year(user, year)
+    where(user: user, year: year).order(:leave_type)
   end
 
   def self.default_total_days(leave_type)

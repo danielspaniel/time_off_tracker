@@ -13,7 +13,6 @@ class ReportsTest < ActionDispatch::IntegrationTest
 
   describe "admin reports" do
     it "renders with charts and balance overview" do
-      create(:leave_balance, user: @employee, leave_type: :vacation, year: Date.current.year)
       sign_in @admin
       get reports_path
       assert_response :success
@@ -101,14 +100,11 @@ class ReportsTest < ActionDispatch::IntegrationTest
   end
 
   describe "balance overview" do
-    it "auto-initializes balances for users without existing records" do
+    it "shows balances created at user registration" do
       sign_in @admin
-      assert_equal 0, @employee.leave_balances.count
-
       get reports_path
       assert_response :success
 
-      @employee.reload
       balances = @employee.leave_balances.where(year: Date.current.year)
       assert_equal 3, balances.count
       assert_includes balances.map(&:leave_type), "vacation"
@@ -119,8 +115,8 @@ class ReportsTest < ActionDispatch::IntegrationTest
     end
 
     it "reflects used days from approved requests even when balance record is stale" do
-      create(:leave_balance, user: @employee, leave_type: :vacation,
-             year: Date.current.year, total_days: 15, used_days: 0)
+      balance = @employee.leave_balances.find_by!(leave_type: :vacation, year: Date.current.year)
+      balance.update!(total_days: 15, used_days: 0)
       start_date = 2.weeks.from_now.to_date
       end_date = start_date + 4.days
       req = create(:time_off_request, user: @employee, status: :approved,

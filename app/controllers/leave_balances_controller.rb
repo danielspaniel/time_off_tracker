@@ -2,10 +2,8 @@ class LeaveBalancesController < ApplicationController
   before_action :require_admin!
 
   def index
-    @users = User.where(company: current_user.company).includes(:leave_balances).order(:last_name, :first_name)
     @year = (params[:year] || Date.current.year).to_i
-    @users.each { |u| LeaveBalance.for_user_year(u, @year) }
-    @users.reload
+    @users = User.where(company: current_user.company).includes(:leave_balances).order(:last_name, :first_name)
   end
 
   def edit

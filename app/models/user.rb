@@ -16,6 +16,8 @@ class User < ApplicationRecord
   validates :first_name, :last_name, presence: true
   validate :manager_belongs_to_same_company
 
+  after_create -> { LeaveBalance.create_defaults_for(self) }
+
   def full_name
     "#{first_name} #{last_name}"
   end
