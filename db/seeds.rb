@@ -102,4 +102,22 @@ RequestResponse.create!(
   comment: "Too short notice, we have a big presentation."
 )
 
+puts "Creating Leave Balances..."
+[admin, manager, employee1, employee2].each do |user|
+  LeaveBalance.for_user_year(user, Date.current.year)
+end
+
+puts "Deducting balances for approved requests..."
+TimeOffRequest.approved.each do |req|
+  holidays = CompanyDate.where(company: req.user.company)
+                        .holidays
+                        .where(date: req.start_date..req.end_date)
+                        .pluck(:date)
+  days = BusinessDaysCalculator.call(req.start_date, req.end_date, holidays: holidays)
+  next if days.zero?
+
+  balance = LeaveBalance.find_by(user: req.user, leave_type: req.leave_type, year: req.start_date.year)
+  balance&.increment!(:used_days, days)
+end
+
 puts "Done! Seeded 1 Admin, 1 Manager, 2 Employees, and 3 Requests."

@@ -16,7 +16,7 @@ class TimeOffRequest < ApplicationRecord
   private
 
   def start_date_cannot_be_in_the_past
-    if start_date.present? && start_date < Date.today
+    if start_date.present? && start_date < Date.current
       errors.add(:start_date, "can't be in the past")
     end
   end

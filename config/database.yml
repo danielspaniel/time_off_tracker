@@ -9,7 +9,7 @@ development:
 
 test:
   <<: *default
-  database: employee_time_off_test<%= ENV['TEST_ENV_NUMBER'] %>
+  database: employee_time_off_test
 
 production:
   primary:

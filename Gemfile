@@ -60,27 +60,23 @@ group :development do
 end
 
 group :test do
-  # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
-  gem "selenium-webdriver"
+  gem "cuprite"
 end
 
 gem "devise", "~> 5.0"
 gem "action_policy", "~> 0.7.6"
 gem "jsonapi-serializer", "~> 2.2"
 
-gem "rspec-rails", "~> 8.0", groups: [:development, :test]
+gem "minitest-spec-rails", "~> 7.0", groups: [:development, :test]
 gem "factory_bot_rails", "~> 6.5", groups: [:development, :test]
 gem "faker", "~> 3.6", groups: [:development, :test]
 gem "simplecov", require: false, group: :test
-gem "parallel_tests", groups: [:development, :test]
 
 gem "letter_opener", "~> 1.10", group: :development
 
 gem "rswag-api", "~> 2.17"
 gem "rswag-ui", "~> 2.17"
-
-gem "rswag-specs", "~> 2.17", groups: [:development, :test]
 
 gem "discard", "~> 1.4"
 

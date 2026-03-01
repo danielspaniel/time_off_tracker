@@ -61,15 +61,19 @@ class ReportsController < ApplicationController
   end
 
   def requests_over_time(scope)
-    scope.where("time_off_requests.created_at >= ?", 12.months.ago)
-         .group(:status)
-         .group_by_month(:created_at, time_zone: false)
-         .count
-         .each_with_object({}) do |((status, month), count), hash|
-           label = status.to_s.capitalize
-           hash[label] ||= {}
-           hash[label][month] = count
-         end
+    statuses = TimeOffRequest.statuses.invert
+
+    grouped = scope.where("time_off_requests.created_at >= ?", 12.months.ago)
+                   .group(:status)
+                   .group_by_month(:created_at, time_zone: false)
+                   .count
+                   .each_with_object({}) do |((status, month), count), hash|
+                     label = (statuses[status] || status.to_s).capitalize
+                     hash[label] ||= {}
+                     hash[label][month] = count
+                   end
+
+    grouped.map { |name, data| { name: name, data: data } }
   end
 
   def team_capacity_this_month(approved_scope)
@@ -112,13 +116,34 @@ class ReportsController < ApplicationController
   end
 
   def balance_overview
-    users = scoped_users.includes(:leave_balances).order(:last_name, :first_name)
+    users = scoped_users.includes(:leave_balances, :time_off_requests).order(:last_name, :first_name)
+    users.each { |u| LeaveBalance.for_user_year(u, @year) }
+    users.reload
+    holidays = current_user.company.company_dates.holidays.pluck(:date)
+
     users.map do |user|
-      balances = user.leave_balances.select { |b| b.year == @year }
-      {
-        user: user,
-        balances: balances.index_by(&:leave_type)
-      }
+      balances = user.leave_balances.select { |b| b.year == @year }.index_by(&:leave_type)
+      computed_used = compute_used_days(user, holidays)
+
+      balances.each do |type, balance|
+        balance.used_days = computed_used[type] || 0
+      end
+
+      { user: user, balances: balances }
     end
+  end
+
+  def compute_used_days(user, holidays)
+    year_start = Date.new(@year, 1, 1)
+    year_end = Date.new(@year, 12, 31)
+
+    user.time_off_requests.kept.approved
+        .where("start_date <= ? AND end_date >= ?", year_end, year_start)
+        .each_with_object(Hash.new(0)) do |req, totals|
+          effective_start = [req.start_date, year_start].max
+          effective_end = [req.end_date, year_end].min
+          days = BusinessDaysCalculator.call(effective_start, effective_end, holidays: holidays)
+          totals[req.leave_type] += days
+        end
   end
 end
