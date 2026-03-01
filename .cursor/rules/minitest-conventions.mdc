@@ -1,0 +1,67 @@
+---
+description: Minitest conventions and test organization for this project
+globs: test/**/*_test.rb
+alwaysApply: false
+---
+
+# Minitest Conventions
+
+## No RSpec-isms
+- Use `setup` blocks with instance variables, NOT `let` declarations
+- Prefer `assert` / `refute` / `assert_equal` / `assert_includes` for most assertions
+- `assert_difference` / `assert_no_difference` are fine for record count checks
+- `describe` / `it` syntax is fine (via minitest-spec-rails)
+
+```ruby
+# ❌ BAD
+let(:company) { create(:company) }
+let(:user) { create(:user, company: company) }
+
+# ✅ GOOD
+setup do
+  @company = create(:company)
+  @user = create(:user, company: @company)
+end
+```
+
+## Test Organization
+- Integration tests live in `test/integration/` and map to controllers
+- No "edge cases" grab-bag files — each test belongs in the file for its controller
+- Model tests in `test/models/`, service tests in `test/services/`
+
+## Minimal, Purposeful Setup
+Only set up data you will actually use in an assertion or as a precondition. Every attribute you specify in setup should earn its place — either it's verified later or it's required for the scenario to work.
+
+```ruby
+# ❌ BAD: sets age and department but never checks or needs them
+setup do
+  @user = create(:user, first_name: "Jim", age: 30, department: "Sales")
+end
+it "shows the user name" do
+  get user_path(@user)
+  assert_includes response.body, "Jim"
+end
+
+# ✅ GOOD: only sets what the test actually verifies
+setup do
+  @user = create(:user, first_name: "Jim")
+end
+it "shows the user name" do
+  get user_path(@user)
+  assert_includes response.body, "Jim"
+end
+```
+
+## Meaningful Assertions
+Assert against the data you set up, not just status codes.
+
+```ruby
+# ❌ BAD
+get time_off_requests_path
+assert_response :success
+
+# ✅ GOOD
+get time_off_requests_path
+assert_response :success
+assert_includes response.body, @employee.full_name
+```

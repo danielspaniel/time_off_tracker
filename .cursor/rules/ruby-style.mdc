@@ -1,0 +1,52 @@
+---
+description: Ruby and Rails coding style for this project
+globs: app/**/*.rb
+alwaysApply: false
+---
+
+# Ruby & Rails Style
+
+## Functional over Mutating
+Prefer collecting data then transforming it, rather than mutating objects in place.
+
+```ruby
+# ❌ BAD: mutates ActiveRecord objects as a side effect during iteration
+users.each do |user|
+  balance = user.leave_balances.find_by(...)
+  balance.total_days = computed_value  # side effect mixed with collection
+end
+
+# ✅ GOOD: collect raw data, then build display objects
+user_data = users.map { |u| { user: u, balances: fetch_balances(u) } }
+display = user_data.map { |d| build_display_entry(d) }
+```
+
+## Immutable Value Objects
+Use `Data.define` for read-only structs passed to views.
+
+```ruby
+BalanceEntry = Data.define(:leave_type, :total_days, :used_days) do
+  def remaining_days = total_days - used_days
+end
+```
+
+## Caller Says When, Owner Says What
+When model A creates associated model B records (e.g. via `after_create`), the *how* belongs on model B as a class method. Model A's callback is just the trigger — it should not contain B's domain logic like defaults, enumerating types, or knowing column values.
+
+```ruby
+# ❌ BAD: User knows LeaveBalance internals
+class User < ApplicationRecord
+  after_create :create_balances
+  def create_balances
+    LeaveBalance.leave_types.each { |t, _| leave_balances.create!(leave_type: t, total_days: ...) }
+  end
+end
+
+# ✅ GOOD: User triggers, LeaveBalance owns the logic
+class User < ApplicationRecord
+  after_create -> { LeaveBalance.create_defaults_for(self) }
+end
+```
+
+## Use Date.current, Not Date.today
+`Date.current` respects the Rails timezone config; `Date.today` uses the system clock.
