@@ -338,7 +338,7 @@ class TimeOffRequestsTest < ActionDispatch::IntegrationTest
       end
       assert_equal "approved", @pending_request.reload.status
       patch approve_time_off_request_path(@pending_request)
-      assert_redirected_to root_path
+      assert_redirected_to time_off_request_path(@pending_request)
     end
 
     it "double deny is blocked" do
@@ -348,7 +348,7 @@ class TimeOffRequestsTest < ActionDispatch::IntegrationTest
       end
       assert_equal "denied", @pending_request.reload.status
       patch deny_time_off_request_path(@pending_request), params: { comment: "No again" }
-      assert_redirected_to root_path
+      assert_redirected_to time_off_request_path(@pending_request)
     end
 
     it "deny after approve is blocked" do
@@ -358,7 +358,7 @@ class TimeOffRequestsTest < ActionDispatch::IntegrationTest
       end
       assert_equal "approved", @pending_request.reload.status
       patch deny_time_off_request_path(@pending_request), params: { comment: "Changed mind" }
-      assert_redirected_to root_path
+      assert_redirected_to time_off_request_path(@pending_request)
       assert_equal "approved", @pending_request.reload.status
     end
 
@@ -368,7 +368,7 @@ class TimeOffRequestsTest < ActionDispatch::IntegrationTest
         patch deny_time_off_request_path(@pending_request), params: { comment: "Denied" }
       end
       patch approve_time_off_request_path(@pending_request)
-      assert_redirected_to root_path
+      assert_redirected_to time_off_request_path(@pending_request)
     end
 
     it "manager who is not the owner's manager cannot approve" do
@@ -376,6 +376,24 @@ class TimeOffRequestsTest < ActionDispatch::IntegrationTest
       sign_in other_manager
       patch approve_time_off_request_path(@pending_request)
       assert_redirected_to root_path
+    end
+
+    it "manager cannot approve a cancelled request" do
+      @pending_request.discard
+      sign_in @manager
+      patch approve_time_off_request_path(@pending_request)
+      assert_redirected_to time_off_request_path(@pending_request)
+      assert_equal "pending", @pending_request.reload.status
+      assert_equal "This request can no longer be approved.", flash[:alert]
+    end
+
+    it "manager cannot deny a cancelled request" do
+      @pending_request.discard
+      sign_in @manager
+      patch deny_time_off_request_path(@pending_request), params: { comment: "Too late" }
+      assert_redirected_to time_off_request_path(@pending_request)
+      assert_equal "pending", @pending_request.reload.status
+      assert_equal "This request can no longer be denied.", flash[:alert]
     end
   end
 end

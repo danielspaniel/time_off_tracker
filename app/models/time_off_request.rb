@@ -13,6 +13,22 @@ class TimeOffRequest < ApplicationRecord
   validate :start_date_cannot_be_in_the_past, on: :create
   validate :no_overlapping_requests
 
+  def editable?
+    !discarded? && (pending? || denied?)
+  end
+
+  def cancellable?
+    !discarded? && pending?
+  end
+
+  def approvable?
+    !discarded? && pending?
+  end
+
+  def deniable?
+    !discarded? && pending?
+  end
+
   private
 
   def start_date_cannot_be_in_the_past

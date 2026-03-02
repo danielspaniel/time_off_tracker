@@ -174,6 +174,72 @@ class TimeOffRequestTest < ActiveSupport::TestCase
     end
   end
 
+  describe "business rule methods" do
+    it "editable? is true for pending" do
+      assert build(:time_off_request, status: :pending).editable?
+    end
+
+    it "editable? is true for denied" do
+      assert build(:time_off_request, status: :denied).editable?
+    end
+
+    it "editable? is false for approved" do
+      refute build(:time_off_request, status: :approved).editable?
+    end
+
+    it "cancellable? is true for pending" do
+      assert build(:time_off_request, status: :pending).cancellable?
+    end
+
+    it "cancellable? is false for approved" do
+      refute build(:time_off_request, status: :approved).cancellable?
+    end
+
+    it "cancellable? is false for denied" do
+      refute build(:time_off_request, status: :denied).cancellable?
+    end
+
+    it "approvable? is true for pending" do
+      assert build(:time_off_request, status: :pending).approvable?
+    end
+
+    it "approvable? is false for approved" do
+      refute build(:time_off_request, status: :approved).approvable?
+    end
+
+    it "deniable? is true for pending" do
+      assert build(:time_off_request, status: :pending).deniable?
+    end
+
+    it "deniable? is false for denied" do
+      refute build(:time_off_request, status: :denied).deniable?
+    end
+
+    it "editable? is false for discarded request" do
+      request = create(:time_off_request, status: :pending)
+      request.discard
+      refute request.editable?
+    end
+
+    it "cancellable? is false for discarded request" do
+      request = create(:time_off_request, status: :pending)
+      request.discard
+      refute request.cancellable?
+    end
+
+    it "approvable? is false for discarded request" do
+      request = create(:time_off_request, status: :pending)
+      request.discard
+      refute request.approvable?
+    end
+
+    it "deniable? is false for discarded request" do
+      request = create(:time_off_request, status: :pending)
+      request.discard
+      refute request.deniable?
+    end
+  end
+
   describe "end_date_after_start_date" do
     it "is invalid if end_date is before start_date" do
       request = build(:time_off_request, start_date: Date.tomorrow + 3.days, end_date: Date.tomorrow)

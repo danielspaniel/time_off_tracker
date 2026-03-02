@@ -89,88 +89,9 @@ Tests use **Minitest** with the `minitest-spec-rails` gem for describe/it syntax
 bin/rails test
 ```
 
-### By category
-
-```bash
-# Model tests
-bin/rails test test/models/
-
-# Service tests
-bin/rails test test/services/
-
-# Integration tests (controllers)
-bin/rails test test/integration/
-
-# Policy tests
-bin/rails test test/policies/
-
-# Mailer tests
-bin/rails test test/mailers/
-
-# System tests (requires Chrome; runs headless via Cuprite)
-bin/rails test:system
-```
-
-### Single file
-
-```bash
-bin/rails test test/models/time_off_request_test.rb
-```
-
-### Single test by line number
-
-```bash
-bin/rails test test/models/time_off_request_test.rb:10
-```
-
 ### With coverage report
 
 SimpleCov runs automatically. After the test suite finishes, open `coverage/index.html` in a browser.
-
-## Project Structure
-
-```
-app/
-├── controllers/
-│   ├── dashboards_controller.rb      # Employee dashboard
-│   ├── time_off_requests_controller.rb # CRUD + approve/deny + team availability
-│   ├── calendar_controller.rb        # Calendar view + JSON event feed
-│   ├── reports_controller.rb         # Analytics dashboard (managers/admins)
-│   ├── leave_balances_controller.rb  # Admin balance management
-│   ├── company_dates_controller.rb   # Admin holidays & blackout dates
-│   └── api/v1/                       # Read-only JSON API
-├── models/
-│   ├── user.rb                       # Devise auth, roles (employee/manager/admin)
-│   ├── company.rb                    # Multi-tenant company
-│   ├── time_off_request.rb           # Core request model with soft-delete & audit trail
-│   ├── request_response.rb           # Approval/denial responses
-│   ├── leave_balance.rb              # Per-user, per-type, per-year balances
-│   └── company_date.rb              # Company holidays & blackout dates
-├── services/
-│   ├── business_days_calculator.rb   # Weekday counting excluding holidays
-│   └── time_off_requests/
-│       ├── approve_service.rb        # Approval + balance deduction
-│       ├── deny_service.rb           # Denial workflow
-│       └── update_service.rb         # Edit + resubmit workflow
-├── policies/
-│   └── time_off_request_policy.rb    # Action Policy authorization rules
-├── mailers/
-│   └── time_off_mailer.rb           # Submission & status update emails
-└── javascript/controllers/
-    ├── calendar_controller.js        # FullCalendar Stimulus controller
-    ├── date_range_controller.js      # Flatpickr date range picker
-    ├── team_availability_controller.js # Live team conflict checker
-    └── toast_controller.js           # Bootstrap toast notifications
-
-test/
-├── models/                           # Unit tests for ActiveRecord models
-├── services/                         # Unit tests for service objects
-├── integration/                      # Controller/request tests
-├── policies/                         # Authorization policy tests
-├── mailers/                          # Mailer tests
-├── system/                           # Browser tests (Cuprite/headless Chrome)
-└── test_helper.rb                    # Test configuration & shared setup
-```
 
 ## Key Dependencies
 
@@ -190,3 +111,25 @@ test/
 | FullCalendar       | Interactive calendar (CDN)                 |
 | Flatpickr          | Date range picker (CDN)                    |
 | Bootstrap 5        | CSS framework & UI components (CDN)        |
+
+
+- Where AI-assisted coding was most useful
+  All over the place, from setup to testing to fixing and suggesting / planning 
+   and finding issues like the with_lock for request approvals   
+
+- Trade-offs due to time constraints
+  - Finished the core functionality in about 2.5 hours, so I had time to kill
+  - I focused on things I wanted to see:
+  - like the calendar + year view 
+  - date range picker
+  - paper trail for edit history and approval timeline
+  - company concept
+  - reports / just for fun to see how it would look. could be better. 
+    
+- Future improvements
+ - api for create / update requests
+ - adding vacation time every month with monthly recurring task
+ - filter calendar by leave type, status, etc
+ - set up rules for when requests can be submitted or when leave can be taken
+   - like no more than 8 days off per team during peak season
+ - better reports page

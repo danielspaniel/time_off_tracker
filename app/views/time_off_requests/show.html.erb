@@ -38,7 +38,7 @@
       </div>
     </div>
 
-    <% if allowed_to?(:approve?, @time_off_request) || allowed_to?(:deny?, @time_off_request) %>
+    <% if @time_off_request.approvable? && (allowed_to?(:approve?, @time_off_request) || allowed_to?(:deny?, @time_off_request)) %>
       <div class="card mb-4">
         <div class="card-header bg-info text-white">Manager Actions</div>
         <div class="card-body">
@@ -132,11 +132,11 @@
       <%= link_to "Back", time_off_requests_path, class: "btn btn-outline-secondary" %>
       
       <div>
-        <% if allowed_to?(:update?, @time_off_request) %>
+        <% if allowed_to?(:update?, @time_off_request) && @time_off_request.editable? %>
           <%= link_to "Edit Request", edit_time_off_request_path(@time_off_request), class: "btn btn-outline-primary me-2" %>
         <% end %>
 
-        <% if allowed_to?(:destroy?, @time_off_request) %>
+        <% if allowed_to?(:destroy?, @time_off_request) && @time_off_request.cancellable? %>
           <%= button_to "Cancel Request", time_off_request_path(@time_off_request), method: :delete, class: "btn btn-danger d-inline-block", form: { data: { turbo_confirm: "Are you sure you want to cancel this request?" }, style: "display: inline-block;" } %>
         <% end %>
       </div>

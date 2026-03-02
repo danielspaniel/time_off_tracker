@@ -49,16 +49,8 @@ class TimeOffRequestPolicyTest < ActiveSupport::TestCase
   end
 
   describe "update?" do
-    it "allows the owner for a pending request" do
+    it "allows the owner" do
       assert policy_for(@pending_request, @employee).update?
-    end
-
-    it "allows the owner for a denied request" do
-      assert policy_for(@denied_request, @employee).update?
-    end
-
-    it "denies the owner for an approved request" do
-      refute policy_for(@approved_request, @employee).update?
     end
 
     it "denies another user" do
@@ -75,16 +67,8 @@ class TimeOffRequestPolicyTest < ActiveSupport::TestCase
   end
 
   describe "destroy?" do
-    it "allows the owner for a pending request" do
+    it "allows the owner" do
       assert policy_for(@pending_request, @employee).destroy?
-    end
-
-    it "denies the owner for an approved request" do
-      refute policy_for(@approved_request, @employee).destroy?
-    end
-
-    it "denies the owner for a denied request" do
-      refute policy_for(@denied_request, @employee).destroy?
     end
 
     it "denies another user" do
@@ -110,14 +94,6 @@ class TimeOffRequestPolicyTest < ActiveSupport::TestCase
       refute policy_for(self_request, @manager).approve?
     end
 
-    it "denies for already approved requests" do
-      refute policy_for(@approved_request, @manager).approve?
-    end
-
-    it "denies for already denied requests" do
-      refute policy_for(@denied_request, @manager).approve?
-    end
-
     it "denies a user from a different company" do
       refute policy_for(@pending_request, @foreign_user).approve?
     end
@@ -139,10 +115,6 @@ class TimeOffRequestPolicyTest < ActiveSupport::TestCase
     it "denies self-denial" do
       self_request = create(:time_off_request, user: @manager, status: :pending)
       refute policy_for(self_request, @manager).deny?
-    end
-
-    it "denies for already denied requests" do
-      refute policy_for(@denied_request, @manager).deny?
     end
   end
 

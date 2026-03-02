@@ -12,7 +12,7 @@ class TimeOffRequestPolicy < ApplicationPolicy
   end
 
   def update?
-    same_company? && record.user_id == user.id && (record.pending? || record.denied?)
+    same_company? && record.user_id == user.id
   end
 
   def edit?
@@ -20,15 +20,15 @@ class TimeOffRequestPolicy < ApplicationPolicy
   end
 
   def destroy?
-    same_company? && record.user_id == user.id && record.pending?
+    same_company? && record.user_id == user.id
   end
 
   def approve?
-    same_company? && manager_or_admin? && record.pending?
+    same_company? && manager_or_admin?
   end
 
   def deny?
-    same_company? && manager_or_admin? && record.pending?
+    same_company? && manager_or_admin?
   end
 
   relation_scope do |relation|

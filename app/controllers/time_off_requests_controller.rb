@@ -42,11 +42,13 @@ class TimeOffRequestsController < ApplicationController
 
   def edit
     authorize! @time_off_request
+    return redirect_to root_path, alert: "This request can no longer be edited." unless @time_off_request.editable?
     load_form_data
   end
 
   def update
     authorize! @time_off_request
+    return redirect_to root_path, alert: "This request can no longer be edited." unless @time_off_request.editable?
 
     if TimeOffRequests::UpdateService.new(@time_off_request, current_user, time_off_request_params).call
       redirect_to @time_off_request, notice: "Time off request was successfully updated."
@@ -58,6 +60,7 @@ class TimeOffRequestsController < ApplicationController
 
   def destroy
     authorize! @time_off_request
+    return redirect_to root_path, alert: "This request cannot be cancelled." unless @time_off_request.cancellable?
     credit_balance_if_approved!(@time_off_request)
     @time_off_request.discard
     redirect_to time_off_requests_url, notice: "Time off request was successfully cancelled."
@@ -94,7 +97,8 @@ class TimeOffRequestsController < ApplicationController
 
   def approve
     authorize! @time_off_request
-    
+    return redirect_to @time_off_request, alert: "This request can no longer be approved." unless @time_off_request.approvable?
+
     if TimeOffRequests::ApproveService.new(@time_off_request, current_user, params[:comment]).call
       redirect_to @time_off_request, notice: "Request approved."
     else
@@ -104,7 +108,8 @@ class TimeOffRequestsController < ApplicationController
 
   def deny
     authorize! @time_off_request
-    
+    return redirect_to @time_off_request, alert: "This request can no longer be denied." unless @time_off_request.deniable?
+
     if TimeOffRequests::DenyService.new(@time_off_request, current_user, params[:comment]).call
       redirect_to @time_off_request, alert: "Request denied."
     else
