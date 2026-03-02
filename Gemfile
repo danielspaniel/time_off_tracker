@@ -82,7 +82,7 @@ gem "discard", "~> 1.4"
 
 gem "paper_trail", "~> 17.0"
 
-gem "pagy", "~> 9.0"
+gem "pagy", "~> 43.3"
 
 gem "chartkick"
 gem "groupdate"
