@@ -14,7 +14,7 @@ class TimeOffRequestsController < ApplicationController
   def show
     authorize! @time_off_request
     responses = @time_off_request.request_responses.includes(:user)
-    versions = @time_off_request.versions.where(event: 'update')
+    versions = @time_off_request.versions.where(event: "update")
     @timeline_events = (responses + versions).sort_by(&:created_at)
 
     whodunnit_ids = versions.map(&:whodunnit).compact.uniq
@@ -142,7 +142,7 @@ class TimeOffRequestsController < ApplicationController
       leave_type: request.leave_type,
       year: request.start_date.year
     )
-    balance&.decrement!(:used_days, [days, balance.used_days].min)
+    balance&.decrement!(:used_days, [ days, balance.used_days ].min)
   end
 
   def set_time_off_request
@@ -178,6 +178,6 @@ class TimeOffRequestsController < ApplicationController
     return User.where(company_id: user.company_id).where.not(id: user.id).select(:id) if user.admin?
     return user.direct_reports.select(:id) if user.manager?
 
-    [user.id]
+    [ user.id ]
   end
 end

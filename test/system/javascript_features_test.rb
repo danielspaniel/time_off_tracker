@@ -26,7 +26,6 @@ class JavaScriptFeaturesTest < ActionDispatch::SystemTestCase
   it "flatpickr date range picker submits form" do
     company = create(:company)
     employee = create(:user, company: company, role: :employee)
-    create(:leave_balance, user: employee, leave_type: :vacation, year: Date.current.year)
 
     login_as employee
     visit new_time_off_request_path
@@ -55,7 +54,6 @@ class JavaScriptFeaturesTest < ActionDispatch::SystemTestCase
     company = create(:company)
     manager = create(:user, company: company, role: :manager)
     employee = create(:user, company: company, role: :employee, manager: manager)
-    create(:leave_balance, user: manager, leave_type: :vacation, year: Date.current.year)
     create(:time_off_request, user: employee, status: :pending,
            start_date: Date.current + 7.days, end_date: Date.current + 9.days)
 

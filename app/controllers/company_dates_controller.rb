@@ -1,6 +1,6 @@
 class CompanyDatesController < ApplicationController
   before_action :require_admin!
-  before_action :set_company_date, only: [:edit, :update, :destroy]
+  before_action :set_company_date, only: [ :edit, :update, :destroy ]
 
   def index
     @company_dates = current_user.company.company_dates.order(date: :asc)

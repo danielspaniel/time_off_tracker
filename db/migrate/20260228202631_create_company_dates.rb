@@ -9,6 +9,6 @@ class CreateCompanyDates < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :company_dates, [:company_id, :date, :date_type], unique: true
+    add_index :company_dates, [ :company_id, :date, :date_type ], unique: true
   end
 end

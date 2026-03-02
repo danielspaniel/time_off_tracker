@@ -20,7 +20,7 @@ class CalendarController < ApplicationController
         url: time_off_request_path(req),
         color: color_for(req),
         borderColor: border_color_for(req),
-        classNames: ["event-#{req.status}"],
+        classNames: [ "event-#{req.status}" ],
         display: "block"
       }
     end
@@ -34,7 +34,7 @@ class CalendarController < ApplicationController
         end: (cd.date + 1.day).to_s,
         display: "background",
         color: cd.holiday? ? "#d4edda" : "#f8d7da",
-        classNames: [cd.holiday? ? "company-holiday" : "company-blackout"],
+        classNames: [ cd.holiday? ? "company-holiday" : "company-blackout" ],
         extendedProps: { dateType: cd.date_type }
       }
     end

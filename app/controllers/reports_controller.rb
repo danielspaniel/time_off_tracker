@@ -88,8 +88,8 @@ class ReportsController < ApplicationController
 
     users_off = {}
     month_requests.each do |req|
-      effective_start = [req.start_date, month_start].max
-      effective_end = [req.end_date, month_end].min
+      effective_start = [ req.start_date, month_start ].max
+      effective_end = [ req.end_date, month_end ].min
       days = BusinessDaysCalculator.call(effective_start, effective_end, holidays: holidays)
       name = req.user.full_name
       users_off[name] = (users_off[name] || 0) + days
@@ -99,7 +99,7 @@ class ReportsController < ApplicationController
   end
 
   def average_approval_time(scope)
-    resolved = scope.where(status: [:approved, :denied])
+    resolved = scope.where(status: [ :approved, :denied ])
                     .where("time_off_requests.created_at >= ?", Date.new(@year, 1, 1))
                     .joins(:request_responses)
 
@@ -153,8 +153,8 @@ class ReportsController < ApplicationController
     user.time_off_requests.kept.approved
         .where("start_date <= ? AND end_date >= ?", year_end, year_start)
         .each_with_object(Hash.new(0)) do |req, totals|
-          effective_start = [req.start_date, year_start].max
-          effective_end = [req.end_date, year_end].min
+          effective_start = [ req.start_date, year_start ].max
+          effective_end = [ req.end_date, year_end ].min
           days = BusinessDaysCalculator.call(effective_start, effective_end, holidays: holidays)
           totals[req.leave_type] += days
         end

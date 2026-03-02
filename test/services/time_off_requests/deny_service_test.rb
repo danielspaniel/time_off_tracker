@@ -83,6 +83,5 @@ class TimeOffRequests::DenyServiceTest < ActiveSupport::TestCase
         assert_no_enqueued_emails { @service.call }
       end
     end
-
   end
 end

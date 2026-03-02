@@ -20,11 +20,11 @@ class TimeOffMailerTest < ActionMailer::TestCase
     end
 
     it "sends to the requesting employee" do
-      assert_equal [@employee.email], @mail.to
+      assert_equal [ @employee.email ], @mail.to
     end
 
     it "sends from the default address" do
-      assert_equal ["from@example.com"], @mail.from
+      assert_equal [ "from@example.com" ], @mail.from
     end
 
     it "includes the employee name in the body" do
@@ -47,7 +47,7 @@ class TimeOffMailerTest < ActionMailer::TestCase
     end
 
     it "sends to the manager" do
-      assert_equal [@manager.email], @mail.to
+      assert_equal [ @manager.email ], @mail.to
     end
 
     it "includes 'has submitted a new' in the body" do
@@ -58,7 +58,7 @@ class TimeOffMailerTest < ActionMailer::TestCase
   describe "submitted - resubmitted with changes" do
     setup do
       @request = create(:time_off_request, user: @employee)
-      @changes = { "reason" => ["Old reason", "New reason"] }
+      @changes = { "reason" => [ "Old reason", "New reason" ] }
       @mail    = TimeOffMailer.with(request: @request, changes: @changes).submitted
     end
 

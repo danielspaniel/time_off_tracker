@@ -107,6 +107,5 @@ class TimeOffRequests::ApproveServiceTest < ActiveSupport::TestCase
         assert_equal original_used, balance.reload.used_days
       end
     end
-
   end
 end

@@ -4,7 +4,7 @@ class LeaveBalance < ApplicationRecord
   enum :leave_type, { vacation: 0, sick: 1, personal: 2 }
 
   validates :leave_type, :year, :total_days, :used_days, presence: true
-  validates :leave_type, uniqueness: { scope: [:user_id, :year] }
+  validates :leave_type, uniqueness: { scope: [ :user_id, :year ] }
   validates :total_days, :used_days, numericality: { greater_than_or_equal_to: 0 }
 
   scope :for_year, ->(year) { where(year: year) }

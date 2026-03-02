@@ -30,7 +30,7 @@ module ApplicationHelper
   }.freeze
 
   def leave_type_with_dot(leave_type)
-    safe_join([leave_type_dot(leave_type), leave_type.capitalize])
+    safe_join([ leave_type_dot(leave_type), leave_type.capitalize ])
   end
 
   def business_days_for(request)

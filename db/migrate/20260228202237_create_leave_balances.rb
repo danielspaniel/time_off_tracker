@@ -10,6 +10,6 @@ class CreateLeaveBalances < ActiveRecord::Migration[8.1]
       t.timestamps
     end
 
-    add_index :leave_balances, [:user_id, :leave_type, :year], unique: true
+    add_index :leave_balances, [ :user_id, :leave_type, :year ], unique: true
   end
 end

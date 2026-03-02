@@ -30,12 +30,12 @@ class BusinessDaysCalculatorTest < ActiveSupport::TestCase
     end
 
     it "excludes holidays" do
-      holidays = [Date.new(2026, 3, 4)] # Wednesday
+      holidays = [ Date.new(2026, 3, 4) ] # Wednesday
       assert_equal 4, BusinessDaysCalculator.call(Date.new(2026, 3, 2), Date.new(2026, 3, 6), holidays: holidays)
     end
 
     it "does not double-count a holiday that falls on a weekend" do
-      holidays = [Date.new(2026, 3, 7)] # Saturday
+      holidays = [ Date.new(2026, 3, 7) ] # Saturday
       assert_equal 5, BusinessDaysCalculator.call(Date.new(2026, 3, 2), Date.new(2026, 3, 8), holidays: holidays)
     end
   end

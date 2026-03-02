@@ -4,7 +4,7 @@ class CompanyDate < ApplicationRecord
   enum :date_type, { holiday: 0, blackout: 1 }
 
   validates :date, :name, :date_type, presence: true
-  validates :date, uniqueness: { scope: [:company_id, :date_type] }
+  validates :date, uniqueness: { scope: [ :company_id, :date_type ] }
 
   scope :holidays, -> { where(date_type: :holiday) }
   scope :blackouts, -> { where(date_type: :blackout) }

@@ -9,7 +9,7 @@ module TimeOffRequests
     def call
       was_denied = @time_off_request.denied?
       update_params = @params.to_h.symbolize_keys
-      update_params[:status] = 'pending' if was_denied
+      update_params[:status] = "pending" if was_denied
 
       ActiveRecord::Base.transaction do
         return false unless @time_off_request.update(update_params)

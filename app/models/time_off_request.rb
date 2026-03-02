@@ -1,6 +1,6 @@
 class TimeOffRequest < ApplicationRecord
   include Discard::Model
-  has_paper_trail only: [:start_date, :end_date, :leave_type, :reason, :status]
+  has_paper_trail only: [ :start_date, :end_date, :leave_type, :reason, :status ]
 
   belongs_to :user
   has_many :request_responses, dependent: :destroy

@@ -8,7 +8,6 @@ class TimeOffRequestsSystemTest < ActionDispatch::SystemTestCase
     @company = create(:company)
     @manager = create(:user, company: @company, role: :manager)
     @employee = create(:user, company: @company, role: :employee, manager: @manager)
-    create(:leave_balance, user: @employee, leave_type: :vacation, year: Date.current.year)
     login_as @employee
   end
 

@@ -1,6 +1,6 @@
 Rails.application.routes.draw do
-  mount Rswag::Ui::Engine => '/api-docs'
-  mount Rswag::Api::Engine => '/api-docs'
+  mount Rswag::Ui::Engine => "/api-docs"
+  mount Rswag::Api::Engine => "/api-docs"
   devise_for :users
 
   resources :time_off_requests do
@@ -13,17 +13,17 @@ Rails.application.routes.draw do
     end
   end
 
-  resources :leave_balances, only: [:index, :edit, :update]
+  resources :leave_balances, only: [ :index, :edit, :update ]
   resources :company_dates
-  resources :reports, only: [:index]
+  resources :reports, only: [ :index ]
 
-  resources :calendar, only: [:index], controller: "calendar" do
+  resources :calendar, only: [ :index ], controller: "calendar" do
     get :events, on: :collection
   end
 
   namespace :api do
     namespace :v1 do
-      resources :time_off_requests, only: [:index, :show]
+      resources :time_off_requests, only: [ :index, :show ]
     end
   end
 
