@@ -70,7 +70,7 @@ gem "jsonapi-serializer", "~> 2.2"
 
 gem "minitest-spec-rails", "~> 7.0", groups: [ :development, :test ]
 gem "factory_bot_rails", "~> 6.5", groups: [ :development, :test ]
-gem "faker", "~> 3.6", groups: [ :development, :test ]
+gem "faker", "~> 3.8", groups: [ :development, :test ]
 gem "simplecov", require: false, group: :test
 
 gem "letter_opener", "~> 1.10", group: :development
